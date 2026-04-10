@@ -1,0 +1,56 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  porteiro
+
+  Sample SAM Template for porteiro
+
+# More info about Globals: https://github.com/awslabs/serverless-application-model/blob/master/docs/globals.rst
+Globals:
+  Function:
+    Timeout: 3
+
+    # You can add LoggingConfig parameters such as the Logformat, Log Group, and SystemLogLevel or ApplicationLogLevel. Learn more here https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/sam-resource-function.html#sam-function-loggingconfig.
+    LoggingConfig:
+      LogFormat: JSON
+Resources:
+  LigarPorteiro:
+    Type: AWS::Serverless::Function # More info about Function Resource: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#awsserverlessfunction
+    Properties:
+      Handler: src/handlers/porteiro.startEC2Instances
+      Runtime: nodejs24.x
+      Architectures:
+      - x86_64
+      Events:
+        LigarPorteiro:
+          Type: Schedule # More info about Schedule Event Source: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#schedule
+          Properties:
+            Schedule: cron(55 10 ? * MON-FRI *) # This will trigger the function every day at 7:00 AM UTC. Adjust the cron expression as needed.
+      Policies:
+        - AWSLambdaBasicExecutionRole
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action:
+                - ec2:StartInstances
+              Resource: "arn:aws:ec2:us-east-1:804826263064:instance/i-0554a98ad19420f07"
+  DesligarPorteiro:
+    Type: AWS::Serverless::Function # More info about Function Resource: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#awsserverlessfunction
+    Properties:
+      Handler: src/handlers/porteiro.stopEC2Instances
+      Runtime: nodejs24.x
+      Architectures:
+      - x86_64
+      Events:
+        DesligarPorteiro:
+          Type: Schedule # More info about Schedule Event Source: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#schedule
+          Properties:
+            Schedule: cron(05 20 ? * MON-FRI *) # This will trigger the function every day at 7:00 AM UTC. Adjust the cron expression as needed.
+      Policies:
+        - AWSLambdaBasicExecutionRole
+        - Version: '2012-10-17'
+          Statement:
+            - Effect: Allow
+              Action:
+                - ec2:StopInstances
+              Resource: "arn:aws:ec2:us-east-1:804826263064:instance/i-0554a98ad19420f07"

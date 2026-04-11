@@ -1,0 +1,16 @@
+version = 0.1
+
+[default]
+[default.global.parameters]
+stack_name = "lambida-s3-stack"
+
+[default.build.parameters]
+cached = true
+parallel = true
+
+[default.deploy.parameters]
+capabilities = "CAPABILITY_IAM"
+confirm_changeset = false
+resolve_s3 = true
+region = "us-east-1"
+parameter_overrides = "BucketName=modulo-lambida"

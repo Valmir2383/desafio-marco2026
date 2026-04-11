@@ -1,0 +1,44 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Lambda acionada por eventos S3 com provisionamento automático via SAM
+
+Globals:
+  Function:
+    Timeout: 10
+    Runtime: nodejs22.x
+    Architectures:
+      - x86_64
+    LoggingConfig:
+      LogFormat: JSON
+
+Parameters:
+  BucketName:
+    Type: String
+    Description: Nome do bucket S3 existente que vai acionar a Lambda
+
+Resources:
+
+  LambidaFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: lambida-s3-handler
+      Handler: index.handler
+      CodeUri: ./
+      Description: Processa eventos de criação de objetos no S3
+      Policies:
+        - AWSLambdaBasicExecutionRole
+        - S3ReadPolicy:
+            BucketName: !Ref BucketName
+
+  LambidaInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !GetAtt LambidaFunction.Arn
+      Action: lambda:InvokeFunction
+      Principal: s3.amazonaws.com
+      SourceArn: !Sub arn:aws:s3:::${BucketName}
+
+Outputs:
+  LambidaFunctionArn:
+    Description: ARN da função Lambda
+    Value: !GetAtt LambidaFunction.Arn
